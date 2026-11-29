@@ -4,6 +4,7 @@ import type { RecommendationItem } from "@/apis/interfaces/recommendations";
 import { AVAILABILITY_VIEW, PERSON_TYPE_LABEL } from "@/modules/collaborator/utils/collaborator-view";
 import { barWidth, formatScore, scoreTone } from "@/modules/recommendations/utils/recommendation-view";
 import { Badge, Button, Card, Checkbox } from "../../atoms";
+import { PersonAvatar } from "../PersonAvatar/PersonAvatar";
 import styles from "./RecommendationCard.module.css";
 
 type RecommendationCardProps = {
@@ -31,6 +32,13 @@ export function RecommendationCard({ recommendation, onExplain, selection, invit
 
         <div className={styles.main}>
           <div className={styles.nameRow}>
+            <PersonAvatar
+              fullName={collaborator.fullName}
+              photoPath={`/collaborators/${collaborator.id}/photo`}
+              photoUpdatedAt={collaborator.photoUpdatedAt}
+              size={36}
+              radius={12}
+            />
             <h3 className={styles.name}>{collaborator.fullName}</h3>
             <span className={styles.personType}>{PERSON_TYPE_LABEL[collaborator.personType]}</span>
           </div>

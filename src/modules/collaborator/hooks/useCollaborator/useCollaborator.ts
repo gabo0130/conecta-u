@@ -13,6 +13,8 @@ import type {
 } from "@/apis/interfaces/collaborator";
 import { getErrorMessage } from "@/utils/get-error-message";
 import { fileNameFromDisposition, openBlob } from "@/utils/open-blob";
+import { forgetProtectedImage } from "@/modules/collaborator/hooks/useProtectedImage/useProtectedImage";
+import { MY_PHOTO_PATH } from "@/modules/collaborator/utils/my-photo";
 
 const certificateUrl = (experienceId: string) => `/collaborators/me/experience/${experienceId}/certificate`;
 
@@ -88,6 +90,19 @@ export function useCollaborator() {
     reload,
     updateProfile: (payload: UpdateCollaboratorPayload) =>
       mutate(() => apiClient.patch("/collaborators/me", payload)),
+    /** v2.3 (F3): sube o cambia la foto (multipart, campo `file`). */
+    uploadPhoto: (file: File) =>
+      mutate(async () => {
+        const form = new FormData();
+        form.append("file", file);
+        await apiClient.put(MY_PHOTO_PATH, form, { headers: { "Content-Type": "multipart/form-data" } });
+        forgetProtectedImage(MY_PHOTO_PATH);
+      }),
+    removePhoto: () =>
+      mutate(async () => {
+        await apiClient.delete(MY_PHOTO_PATH);
+        forgetProtectedImage(MY_PHOTO_PATH);
+      }),
     updateAvailability: (payload: AvailabilityPayload) =>
       mutate(() => apiClient.patch("/collaborators/me/availability", payload)),
     addSkill: (payload: CollaboratorSkillPayload) =>

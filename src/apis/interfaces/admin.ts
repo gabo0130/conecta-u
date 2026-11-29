@@ -166,7 +166,8 @@ export interface ImportRunDetail {
 export interface CreatePersonPayload extends AccountPersonPayload {
   email: string;
   semester?: number | null;
-  researchGroup?: string | null;
+  /** v2.3 (F1): semillero o grupo del catálogo del programa; `null` lo quita. */
+  researchGroupId?: string | null;
   summary?: string | null;
   availabilityStatus?: AvailabilityStatus;
   weeklyHours?: number;
@@ -179,7 +180,8 @@ export interface UpdatePersonProfilePayload {
   personType?: PersonType;
   programId?: string;
   semester?: number | null;
-  researchGroup?: string | null;
+  /** v2.3 (F1): semillero o grupo del catálogo del programa; `null` lo quita. */
+  researchGroupId?: string | null;
   summary?: string | null;
   availabilityStatus?: AvailabilityStatus;
   weeklyHours?: number;
@@ -207,6 +209,8 @@ export interface StatsFilters {
   to?: string;
   projectTypeId?: string;
   categoryId?: string;
+  /** v2.3 (F2): proyectos de un área de conocimiento (con sus subáreas). */
+  knowledgeAreaId?: string;
   programId?: string;
   personType?: PersonType;
 }
@@ -219,6 +223,8 @@ export interface PlatformStats {
     byStatus: CountBy[];
     byType: CountBy[];
     byCategory: CountBy[];
+    /** v2.3 (F2): por área de conocimiento principal. */
+    byKnowledgeArea: CountBy[];
   };
   people: {
     total: number;
@@ -229,6 +235,8 @@ export interface PlatformStats {
     byPersonType: CountBy[];
     bySource: CountBy[];
     byProgram: CountBy[];
+    /** v2.3 (F1): por facultad. */
+    byFaculty: CountBy[];
   };
   availability: { byStatus: CountBy[]; averageWeeklyHours: number; totalWeeklyHoursAvailable: number };
   users: { total: number; active: number; byRole: CountBy[] };

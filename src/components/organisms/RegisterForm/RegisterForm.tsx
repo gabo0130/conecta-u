@@ -30,7 +30,7 @@ import {
 } from "@/modules/legal/legal-texts";
 import { Button, FormError, FormRow, Input, Select } from "../../atoms";
 import type { ControlSize } from "../../atoms";
-import { IdentificationFields, LegalCheckbox } from "../../molecules";
+import { IdentificationFields, LegalCheckbox, ResearchGroupSelect } from "../../molecules";
 import styles from "./RegisterForm.module.css";
 
 type RegisterFormProps = {
@@ -50,6 +50,8 @@ export function RegisterForm({ size }: RegisterFormProps) {
   const [role, setRole] = useState<RegisterRole>("COLABORADOR");
   const [personType, setPersonType] = useState<PersonType>("ESTUDIANTE");
   const [programId, setProgramId] = useState("");
+  // v2.3 (F1): semillero o grupo del catálogo del programa (opcional).
+  const [researchGroupId, setResearchGroupId] = useState("");
   const [identification, setIdentification] = useState<IdentificationForm>(() => toIdentificationForm());
   const [identificationErrors, setIdentificationErrors] = useState<IdentificationErrors>({});
   const [password, setPassword] = useState("");
@@ -99,6 +101,7 @@ export function RegisterForm({ size }: RegisterFormProps) {
           lastName: lastName.trim(),
           personType,
           programId,
+          ...(researchGroupId ? { researchGroupId } : {}),
           ...toIdentificationPayload(identification),
           // La casilla es obligatoria para registrarse; se envía para que quede guardada.
           dataConsent: acceptsTerms,
@@ -168,10 +171,20 @@ export function RegisterForm({ size }: RegisterFormProps) {
           ...programs.map((program) => ({ value: program.id, label: program.name })),
         ]}
         value={programId}
-        onChange={(event) => setProgramId(event.target.value)}
+        onChange={(event) => {
+          setProgramId(event.target.value);
+          setResearchGroupId("");
+        }}
         disabled={isLoading}
         isLoading={isLoadingPrograms}
         error={programsError || undefined}
+      />
+
+      <ResearchGroupSelect
+        programId={programId || undefined}
+        value={researchGroupId}
+        onChange={setResearchGroupId}
+        disabled={isLoading}
       />
 
       <IdentificationFields

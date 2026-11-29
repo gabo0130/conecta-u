@@ -28,7 +28,7 @@ import { DATA_CONSENT_LABEL, DATA_TREATMENT } from "@/modules/legal/legal-texts"
 import { getErrorMessage } from "@/utils/get-error-message";
 import { notify } from "@/utils/notify";
 import { FormRow, Input, Modal, Select, Textarea } from "../../atoms";
-import { IdentificationFields, LegalCheckbox } from "../../molecules";
+import { IdentificationFields, LegalCheckbox, ResearchGroupSelect } from "../../molecules";
 
 type PersonModalProps =
   | {
@@ -58,7 +58,7 @@ export function PersonModal(props: PersonModalProps) {
   const [personType, setPersonType] = useState<PersonType>(person?.personType ?? "DOCENTE");
   const [programId, setProgramId] = useState(person?.programId ?? "");
   const [semester, setSemester] = useState(person?.semester?.toString() ?? "");
-  const [researchGroup, setResearchGroup] = useState(person?.researchGroup ?? "");
+  const [researchGroupId, setResearchGroupId] = useState(person?.researchGroupId ?? "");
   const [summary, setSummary] = useState(person?.summary ?? "");
   const [availability, setAvailability] = useState<AvailabilityStatus>(person?.availabilityStatus ?? "DISPONIBLE");
   const [weeklyHours, setWeeklyHours] = useState(person?.weeklyHours.toString() ?? "4");
@@ -102,7 +102,7 @@ export function PersonModal(props: PersonModalProps) {
       personType,
       programId,
       semester: optionalInteger(semester),
-      researchGroup: optional(researchGroup),
+      researchGroupId: researchGroupId || null,
       summary: optional(summary),
       availabilityStatus: availability,
       weeklyHours: Number(weeklyHours),
@@ -162,7 +162,10 @@ export function PersonModal(props: PersonModalProps) {
             ...programs.map((program) => ({ value: program.id, label: program.name })),
           ]}
           value={programId}
-          onChange={(event) => setProgramId(event.target.value)}
+          onChange={(event) => {
+            setProgramId(event.target.value);
+            setResearchGroupId("");
+          }}
           isLoading={isLoadingPrograms}
           error={programsError || undefined}
         />
@@ -179,11 +182,11 @@ export function PersonModal(props: PersonModalProps) {
           value={semester}
           onChange={(event) => setSemester(event.target.value)}
         />
-        <Input
-          label="Semillero o grupo (opcional)"
-          maxLength={160}
-          value={researchGroup}
-          onChange={(event) => setResearchGroup(event.target.value)}
+        <ResearchGroupSelect
+          programId={programId || undefined}
+          value={researchGroupId}
+          onChange={setResearchGroupId}
+          legacyName={person?.researchGroupId ? null : person?.researchGroup}
         />
       </FormRow>
       <FormRow>

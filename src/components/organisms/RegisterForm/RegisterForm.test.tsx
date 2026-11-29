@@ -5,6 +5,10 @@ import { RegisterForm } from "./RegisterForm";
 
 jest.mock("@/apis/client", () => ({ apiClient: { post: jest.fn() } }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
+// v2.3 (F1): el semillero se elige del catálogo del programa.
+jest.mock("@/modules/catalogs/hooks/useAcademicStructure/useAcademicStructure", () => ({
+  useAcademicStructure: () => ({ faculties: [], isLoading: false, error: "", reload: jest.fn() }),
+}));
 jest.mock("@/modules/catalogs/hooks/useProgramsCatalog/useProgramsCatalog", () => ({
   useProgramsCatalog: () => ({
     programs: [{ id: "program-1", name: "Ingeniería de Sistemas" }],

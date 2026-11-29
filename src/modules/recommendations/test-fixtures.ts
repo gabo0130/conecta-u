@@ -22,6 +22,7 @@ export const RECOMMENDATION: RecommendationItem = {
     availabilityStatus: "DISPONIBLE",
     weeklyHours: 10,
     hasUser: true,
+    photoUpdatedAt: null,
   },
 };
 

@@ -153,3 +153,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* v2.3 (F2): áreas de conocimiento del proyecto como chips. */
+.areaChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

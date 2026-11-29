@@ -67,5 +67,20 @@ export function useAdminCollaborator(id: string) {
     [id],
   );
 
-  return { collaborator, isLoading, error, updateIdentification, updateProfile, setActive, viewCertificate };
+  /** v2.3 (F3): el ADMIN quita la foto de perfil (no la cambia: eso lo hace la persona). */
+  const removePhoto = useCallback(async () => {
+    await apiClient.delete(`/admin/collaborators/${id}/photo`);
+    setCollaborator((current) => (current ? { ...current, photoUpdatedAt: null } : current));
+  }, [id]);
+
+  return {
+    collaborator,
+    isLoading,
+    error,
+    updateIdentification,
+    updateProfile,
+    setActive,
+    viewCertificate,
+    removePhoto,
+  };
 }

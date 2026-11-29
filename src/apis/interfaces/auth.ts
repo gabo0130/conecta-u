@@ -45,6 +45,8 @@ export interface AccountPersonPayload extends IdentificationPayload {
 /** En el registro público la persona declara además que su información es verídica (v2.2, E2). */
 export interface RegisterCollaboratorPayload extends AccountPersonPayload {
   truthfulnessDeclared: true;
+  /** v2.3 (F1): semillero o grupo del catálogo de su programa. */
+  researchGroupId?: string;
 }
 
 export interface RegisterPayload {

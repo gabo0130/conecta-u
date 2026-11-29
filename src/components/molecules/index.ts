@@ -24,4 +24,8 @@ export { CertificateField } from "./CertificateField/CertificateField";
 export { BarList } from "./BarList/BarList";
 export type { BarListItem } from "./BarList/BarList";
 export { BarChart, SERIES_COLORS } from "./BarChart/BarChart";
+export { ResearchGroupSelect } from "./ResearchGroupSelect/ResearchGroupSelect";
+export { KnowledgeAreaPicker } from "./KnowledgeAreaPicker/KnowledgeAreaPicker";
+export { PersonAvatar } from "./PersonAvatar/PersonAvatar";
+export { PhotoField } from "./PhotoField/PhotoField";
 export type { BarChartSeries } from "./BarChart/BarChart";

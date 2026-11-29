@@ -1,11 +1,12 @@
 "use client";
 
 import { AlertTriangle, Pencil } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Collaborator, CollaboratorSkill, Experience } from "@/apis/interfaces/collaborator";
 import { AppShell } from "@/components/templates";
-import { Badge, Button, Card, Chip, UserAvatar } from "@/components/atoms";
-import { ExperienceItem, IdentificationSummary, LoadingState } from "@/components/molecules";
+import { Badge, Button, Card, Chip } from "@/components/atoms";
+import { ExperienceItem, IdentificationSummary, LoadingState, PhotoField } from "@/components/molecules";
+import { MY_PHOTO_PATH, setMyPhotoVersion } from "@/modules/collaborator/utils/my-photo";
 import {
   AvailabilityModal,
   CreateProfileModal,
@@ -31,7 +32,6 @@ import {
   LEVEL_LABEL,
   PERSON_TYPE_LABEL,
   getExperienceMeta,
-  getInitials,
 } from "@/modules/collaborator/utils/collaborator-view";
 import { getErrorMessage } from "@/utils/get-error-message";
 import { notify } from "@/utils/notify";
@@ -74,8 +74,15 @@ export default function PerfilPage() {
     deleteExperience,
     deleteCertificate,
     viewCertificate,
+    uploadPhoto,
+    removePhoto,
     reload,
   } = useCollaborator();
+  // v2.3 (F3): el menú de la cuenta muestra la misma foto.
+  const photoVersion = collaborator?.photoUpdatedAt;
+  useEffect(() => {
+    if (photoVersion !== undefined) setMyPhotoVersion(photoVersion);
+  }, [photoVersion]);
   const { createProfile } = useCreateCollaboratorProfile();
   const { programs } = useProgramsCatalog();
   const [modal, setModal] = useState<ModalState>(null);
@@ -171,7 +178,13 @@ export default function PerfilPage() {
   return (
     <AppShell>
       <Card padding={24} className={styles.header}>
-        <UserAvatar initials={getInitials(fullName)} alt={fullName} size={76} radius={20} />
+        <PhotoField
+          fullName={fullName}
+          photoPath={MY_PHOTO_PATH}
+          photoUpdatedAt={collaborator.photoUpdatedAt}
+          onUpload={uploadPhoto}
+          onRemove={removePhoto}
+        />
         <div className={styles.headMain}>
           <div className={styles.headTop}>
             <h1 className={styles.name}>{fullName}</h1>

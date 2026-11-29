@@ -252,6 +252,13 @@ function AdminStats({ stats }: { stats: PlatformStats }) {
     { title: "Proyectos por tipo", label: "Proyectos por tipo", ...single("Proyectos", toBars(projects.byType)) },
     { title: "Proyectos por categoría", label: "Proyectos por categoría", ...single("Proyectos", toBars(projects.byCategory)) },
     {
+      title: "Proyectos por área de conocimiento",
+      hint: "Cada área incluye sus subáreas.",
+      label: "Proyectos por área de conocimiento",
+      ...single("Proyectos", toBars(projects.byKnowledgeArea)),
+      empty: "Aún no hay proyectos con áreas de conocimiento.",
+    },
+    {
       title: "Proyectos por estado",
       label: "Proyectos por estado",
       ...single("Proyectos", toBars(projects.byStatus, (key, label) => (isProjectStatus(key) ? getStatusView(key).label : label))),
@@ -268,6 +275,7 @@ function AdminStats({ stats }: { stats: PlatformStats }) {
       ...single("Personas", toBars(availability.byStatus, (key, label) => (isAvailability(key) ? AVAILABILITY_VIEW[key].label : label))),
     },
     { title: "Programas con más personas", label: "Personas por programa", ...single("Personas", toBars(people.byProgram)) },
+    { title: "Personas por facultad", label: "Personas activas por facultad", ...single("Personas", toBars(people.byFaculty)) },
     {
       title: "Habilidades más ofrecidas",
       label: "Habilidades más ofrecidas",

@@ -3,7 +3,9 @@
 import type { StatsFilters } from "@/apis/interfaces/admin";
 import type { PersonType } from "@/apis/interfaces/auth";
 import { PERSON_TYPE_OPTIONS } from "@/modules/collaborator/utils/collaborator-view";
+import { useKnowledgeAreasCatalog } from "@/modules/catalogs/hooks/useKnowledgeAreasCatalog/useKnowledgeAreasCatalog";
 import { useProgramsCatalog } from "@/modules/catalogs/hooks/useProgramsCatalog/useProgramsCatalog";
+import { groupKnowledgeAreas } from "@/modules/catalogs/utils/academic-structure";
 import { useProjectCategoriesCatalog } from "@/modules/catalogs/hooks/useProjectCategoriesCatalog/useProjectCategoriesCatalog";
 import { useProjectTypesCatalog } from "@/modules/catalogs/hooks/useProjectTypesCatalog/useProjectTypesCatalog";
 import { Button, Input, Select, Spinner } from "../../atoms";
@@ -28,13 +30,20 @@ function withDate(filters: StatsFilters, field: "from" | "to", day: string): Sta
 }
 
 /**
- * HU-14: filtros del dashboard en una sola fila sobre los gráficos. Las fechas, el tipo y la
- * categoría acotan los datos de proyectos; el programa y el tipo de persona, los de personas.
+ * HU-14: filtros del dashboard en una sola fila sobre los gráficos. Las fechas, el tipo, la
+ * categoría y el área de conocimiento (v2.3, F2) acotan los datos de proyectos; el programa y el
+ * tipo de persona, los de personas.
  */
 export function StatsFiltersBar({ value, onChange, isRefreshing = false }: StatsFiltersBarProps) {
   const { projectTypes, isLoading: loadingTypes } = useProjectTypesCatalog();
   const { projectCategories, isLoading: loadingCategories } = useProjectCategoriesCatalog();
   const { programs, isLoading: loadingPrograms } = useProgramsCatalog();
+  const { knowledgeAreas, isLoading: loadingAreas } = useKnowledgeAreasCatalog();
+  // Áreas principales y, debajo, sus subáreas con sangría (un área incluye sus subáreas).
+  const areaOptions = groupKnowledgeAreas(knowledgeAreas).flatMap(({ area, subareas }) => [
+    { value: area.id, label: area.name },
+    ...subareas.map((sub) => ({ value: sub.id, label: `\u00a0\u00a0· ${sub.name}` })),
+  ]);
   const active = Object.values(value).filter(Boolean).length;
 
   const set = (patch: StatsFilters) => onChange({ ...value, ...patch });
@@ -87,6 +96,14 @@ export function StatsFiltersBar({ value, onChange, isRefreshing = false }: Stats
             ]}
             value={value.categoryId ?? ALL}
             onValueChange={(id) => set({ categoryId: id || undefined })}
+          />
+          <Select
+            label="Área de conocimiento"
+            size="sm"
+            isLoading={loadingAreas}
+            options={[{ value: ALL, label: "Todas las áreas" }, ...areaOptions]}
+            value={value.knowledgeAreaId ?? ALL}
+            onValueChange={(id) => set({ knowledgeAreaId: id || undefined })}
           />
         </div>
       </div>

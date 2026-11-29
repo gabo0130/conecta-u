@@ -4,20 +4,20 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Pencil, Power, PowerOff } from "lucide-react";
 import { AppShell, PageGrid } from "@/components/templates";
-import { Badge, Button, Card, UserAvatar } from "@/components/atoms";
-import { IdentificationSummary, LoadingState } from "@/components/molecules";
+import { Badge, Button, Card } from "@/components/atoms";
+import { IdentificationSummary, LoadingState, PhotoField } from "@/components/molecules";
 import { CollaboratorView, IdentificationModal, PersonModal, RoleGuard } from "@/components/organisms";
 import { getErrorMessage } from "@/utils/get-error-message";
 import { loading } from "@/utils/loading";
 import { notify } from "@/utils/notify";
 import { useAdminCollaborator } from "@/modules/admin/hooks/useAdminCollaborator/useAdminCollaborator";
 import { useProgramsCatalog } from "@/modules/catalogs/hooks/useProgramsCatalog/useProgramsCatalog";
-import { PERSON_TYPE_LABEL, ROLE_LABEL, getInitials } from "@/modules/collaborator/utils/collaborator-view";
+import { PERSON_TYPE_LABEL, ROLE_LABEL } from "@/modules/collaborator/utils/collaborator-view";
 import styles from "./detalle.module.css";
 
 function CollaboratorDetail({ id }: { id: string }) {
   const router = useRouter();
-  const { collaborator, isLoading, error, updateIdentification, updateProfile, setActive, viewCertificate } =
+  const { collaborator, isLoading, error, updateIdentification, updateProfile, setActive, viewCertificate, removePhoto } =
     useAdminCollaborator(id);
   const [isEditingIdentity, setIsEditingIdentity] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -81,7 +81,13 @@ function CollaboratorDetail({ id }: { id: string }) {
       header={
         <div className={styles.head}>
           <div className={styles.identity}>
-            <UserAvatar initials={getInitials(fullName)} alt={fullName} size={56} radius={16} />
+            <PhotoField
+              fullName={fullName}
+              photoPath={`/collaborators/${collaborator.id}/photo`}
+              photoUpdatedAt={collaborator.photoUpdatedAt}
+              onRemove={removePhoto}
+              size={56}
+            />
             <div className={styles.identityText}>
               <h1 className={styles.h1}>{fullName}</h1>
               <div className={styles.badges}>
