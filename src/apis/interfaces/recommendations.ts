@@ -22,6 +22,8 @@ export interface RecommendedPerson {
   weeklyHours: number;
   /** `false`: la persona existe sin cuenta (importada) y no se le puede escribir desde la plataforma. */
   hasUser: boolean;
+  /** v2.3 (F3): fecha de su foto (`null` = sin foto: iniciales). */
+  photoUpdatedAt: string | null;
 }
 
 export interface RecommendationItem {

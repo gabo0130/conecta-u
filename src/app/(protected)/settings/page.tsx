@@ -2,13 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { Check, Plus } from "lucide-react";
-import type { Program, ProjectCategory, ProjectType, Skill, SkillCategory, SkillStatus, SkillType } from "@/apis/interfaces/catalogs";
+import type { ProjectCategory, ProjectType, Skill, SkillCategory, SkillStatus, SkillType } from "@/apis/interfaces/catalogs";
 import { AppShell, PageGrid } from "@/components/templates";
 import { Badge, Button, Card, IconButton, Input, Select } from "@/components/atoms";
 import { LoadingState, Pagination, RowActions, SortableHeader, TableStatus } from "@/components/molecules";
 import {
   AdminSkillModal,
-  ProgramModal,
   ProjectCategoryModal,
   ProjectTypeModal,
   RoleGuard,
@@ -22,7 +21,6 @@ import {
   SKILL_TYPE_LABEL,
   SKILL_TYPE_OPTIONS,
 } from "@/components/organisms/SkillPicker/skill-type";
-import { useAdminPrograms } from "@/modules/admin/hooks/useAdminPrograms/useAdminPrograms";
 import { useAdminProjectCategories } from "@/modules/admin/hooks/useAdminProjectCategories/useAdminProjectCategories";
 import { useAdminProjectTypes } from "@/modules/admin/hooks/useAdminProjectTypes/useAdminProjectTypes";
 import { useAdminSkills } from "@/modules/admin/hooks/useAdminSkills/useAdminSkills";
@@ -32,25 +30,20 @@ import { useTableSort } from "@/hooks/useTableSort";
 import { getErrorMessage } from "@/utils/get-error-message";
 import type { SortAccessors } from "@/utils/sort";
 import { notify } from "@/utils/notify";
+import { AcademicStructureSettings, KnowledgeAreasSettings } from "./AcademicSettings";
 import styles from "./settings.module.css";
 
-type Tab = "programs" | "types" | "categories" | "skills";
+type Tab = "academic" | "areas" | "types" | "categories" | "skills";
 
 const TABS: { value: Tab; label: string }[] = [
-  { value: "programs", label: "Programas" },
+  { value: "academic", label: "Estructura académica" },
+  { value: "areas", label: "Áreas de conocimiento" },
   { value: "types", label: "Tipos de proyecto" },
   { value: "categories", label: "Categorías" },
   { value: "skills", label: "Habilidades" },
 ];
 
 const activeLabel = (active: boolean) => (active ? "Activo" : "Inactivo");
-
-const PROGRAM_SORT: SortAccessors<Program, "code" | "name" | "faculty" | "status"> = {
-  code: (program) => program.code,
-  name: (program) => program.name,
-  faculty: (program) => program.faculty,
-  status: (program) => activeLabel(program.active),
-};
 
 const TYPE_SORT: SortAccessors<ProjectType, "code" | "name" | "fields" | "status"> = {
   code: (type) => type.code,
@@ -81,67 +74,6 @@ function SectionHead({ title, actionLabel, onAction }: { title: string; actionLa
         {actionLabel}
       </Button>
     </div>
-  );
-}
-
-function ProgramsSection() {
-  const { programs, isLoading, error, createProgram, updateProgram } = useAdminPrograms();
-  const [modal, setModal] = useState<{ program?: Program; readOnly?: boolean } | null>(null);
-  const { sort, toggleSort, applySort } = useTableSort(PROGRAM_SORT);
-
-  return (
-    <Card padding={0}>
-      <SectionHead title="Programas académicos" actionLabel="Crear programa" onAction={() => setModal({})} />
-      {isLoading ? <LoadingState message="Cargando programas…" /> : null}
-      {!isLoading && error ? <p className={styles.state}>{error}</p> : null}
-      {!isLoading && !error && programs.length === 0 ? <p className={styles.state}>Aún no hay programas.</p> : null}
-      {!isLoading && !error && programs.length > 0 ? (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <SortableHeader label="Código" sortKey="code" sort={sort} onSort={toggleSort} />
-                <SortableHeader label="Nombre" sortKey="name" sort={sort} onSort={toggleSort} />
-                <SortableHeader label="Facultad" sortKey="faculty" sort={sort} onSort={toggleSort} />
-                <SortableHeader label="Estado" sortKey="status" sort={sort} onSort={toggleSort} />
-                <th aria-label="Acciones" />
-              </tr>
-            </thead>
-            <tbody>
-              {applySort(programs).map((program) => (
-                <tr key={program.id} className={styles.row} onClick={() => setModal({ program, readOnly: true })}>
-                  <td>{program.code}</td>
-                  <td>{program.name}</td>
-                  <td className={styles.muted}>{program.faculty ?? "—"}</td>
-                  <td>
-                    <Badge tone={program.active ? "green" : "gray"} dot>
-                      {program.active ? "Activo" : "Inactivo"}
-                    </Badge>
-                  </td>
-                  <td className={styles.editCol}>
-                    <RowActions
-                      name={program.name}
-                      editTooltip="Editar código, nombre, facultad o estado"
-                      onView={() => setModal({ program, readOnly: true })}
-                      onEdit={() => setModal({ program })}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
-      {modal ? (
-        <ProgramModal
-          program={modal.program}
-          readOnly={modal.readOnly}
-          onCreate={createProgram}
-          onUpdate={(payload) => updateProgram(modal.program!.id, payload)}
-          onClose={() => setModal(null)}
-        />
-      ) : null}
-    </Card>
   );
 }
 
@@ -413,7 +345,7 @@ function SkillsSection() {
 }
 
 function CatalogsSettings() {
-  const [tab, setTab] = useState<Tab>("programs");
+  const [tab, setTab] = useState<Tab>("academic");
 
   return (
     <PageGrid header={<h1 className={styles.h1}>Configuración</h1>}>
@@ -431,7 +363,8 @@ function CatalogsSettings() {
           </button>
         ))}
       </div>
-      {tab === "programs" ? <ProgramsSection /> : null}
+      {tab === "academic" ? <AcademicStructureSettings /> : null}
+      {tab === "areas" ? <KnowledgeAreasSettings /> : null}
       {tab === "types" ? <ProjectTypesSection /> : null}
       {tab === "categories" ? <ProjectCategoriesSection /> : null}
       {tab === "skills" ? <SkillsSection /> : null}

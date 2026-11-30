@@ -1,11 +1,12 @@
 "use client";
 
 import { AlertTriangle, Pencil } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Collaborator, CollaboratorSkill, Experience } from "@/apis/interfaces/collaborator";
 import { AppShell } from "@/components/templates";
-import { Badge, Button, Card, Chip, UserAvatar } from "@/components/atoms";
-import { ExperienceItem, IdentificationSummary, LoadingState } from "@/components/molecules";
+import { Badge, Button, Card, Chip } from "@/components/atoms";
+import { ExperienceItem, IdentificationSummary, LoadingState, PhotoField } from "@/components/molecules";
+import { MY_PHOTO_PATH, setMyPhotoVersion } from "@/modules/collaborator/utils/my-photo";
 import {
   AvailabilityModal,
   CreateProfileModal,
@@ -22,6 +23,7 @@ import {
   SKILL_TYPE_TONE,
 } from "@/components/organisms/SkillPicker/skill-type";
 import { useAuth } from "@/contexts/auth-context";
+import { getCertificateBadge, countPendingCertificates } from "@/modules/collaborator/utils/certificate";
 import { useCollaborator } from "@/modules/collaborator/hooks/useCollaborator/useCollaborator";
 import { useCreateCollaboratorProfile } from "@/modules/collaborator/hooks/useCreateCollaboratorProfile/useCreateCollaboratorProfile";
 import { useProgramsCatalog } from "@/modules/catalogs/hooks/useProgramsCatalog/useProgramsCatalog";
@@ -30,7 +32,6 @@ import {
   LEVEL_LABEL,
   PERSON_TYPE_LABEL,
   getExperienceMeta,
-  getInitials,
 } from "@/modules/collaborator/utils/collaborator-view";
 import { getErrorMessage } from "@/utils/get-error-message";
 import { notify } from "@/utils/notify";
@@ -69,11 +70,19 @@ export default function PerfilPage() {
     addSkill,
     updateSkill,
     deleteSkill,
-    addExperience,
-    updateExperience,
+    saveExperience,
     deleteExperience,
+    deleteCertificate,
+    viewCertificate,
+    uploadPhoto,
+    removePhoto,
     reload,
   } = useCollaborator();
+  // v2.3 (F3): el menú de la cuenta muestra la misma foto.
+  const photoVersion = collaborator?.photoUpdatedAt;
+  useEffect(() => {
+    if (photoVersion !== undefined) setMyPhotoVersion(photoVersion);
+  }, [photoVersion]);
   const { createProfile } = useCreateCollaboratorProfile();
   const { programs } = useProgramsCatalog();
   const [modal, setModal] = useState<ModalState>(null);
@@ -169,7 +178,13 @@ export default function PerfilPage() {
   return (
     <AppShell>
       <Card padding={24} className={styles.header}>
-        <UserAvatar initials={getInitials(fullName)} alt={fullName} size={76} radius={20} />
+        <PhotoField
+          fullName={fullName}
+          photoPath={MY_PHOTO_PATH}
+          photoUpdatedAt={collaborator.photoUpdatedAt}
+          onUpload={uploadPhoto}
+          onRemove={removePhoto}
+        />
         <div className={styles.headMain}>
           <div className={styles.headTop}>
             <h1 className={styles.name}>{fullName}</h1>
@@ -243,6 +258,14 @@ export default function PerfilPage() {
                 + Agregar
               </Button>
             </div>
+            {countPendingCertificates(collaborator.experiences) > 0 ? (
+              <p className={styles.certificateNotice} role="status">
+                {countPendingCertificates(collaborator.experiences) === 1
+                  ? "1 experiencia laboral, de práctica o de docencia no tiene certificado."
+                  : `${countPendingCertificates(collaborator.experiences)} experiencias laborales, de práctica o de docencia no tienen certificado.`}{" "}
+                Edítala para adjuntarlo (PDF, PNG o JPG).
+              </p>
+            ) : null}
             {collaborator.experiences.length === 0 ? (
               <p className={styles.completeText}>Aún no has agregado experiencia.</p>
             ) : (
@@ -251,6 +274,15 @@ export default function PerfilPage() {
                   <ExperienceItem
                     key={experience.id}
                     experience={{ title: experience.role, meta: getExperienceMeta(experience) }}
+                    badge={getCertificateBadge(experience)}
+                    onViewCertificate={
+                      experience.certificate
+                        ? () =>
+                            void viewCertificate(experience.id).catch((err: unknown) =>
+                              notify.error(getErrorMessage(err, "No se pudo abrir el certificado.")),
+                            )
+                        : undefined
+                    }
                     onView={() => setModal({ kind: "experience", experience, readOnly: true })}
                     onEdit={() => setModal({ kind: "experience", experience })}
                     onDelete={() => void handleDeleteExperience(experience)}
@@ -336,10 +368,12 @@ export default function PerfilPage() {
         <ExperienceModal
           experience={modal.experience}
           readOnly={modal.readOnly}
-          onSubmit={(payload) =>
-            modal.experience ? updateExperience(modal.experience.id, payload) : addExperience(payload)
+          onSubmit={(payload, certificate) =>
+            saveExperience(payload, { id: modal.experience?.id, certificate })
           }
           onDelete={modal.experience ? () => deleteExperience(modal.experience!.id) : undefined}
+          onViewCertificate={modal.experience ? () => viewCertificate(modal.experience!.id) : undefined}
+          onDeleteCertificate={modal.experience ? () => deleteCertificate(modal.experience!.id) : undefined}
           onClose={closeModal}
         />
       ) : null}

@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import type { Project } from "@/apis/interfaces/projects";
 import type { TemplateField } from "@/apis/interfaces/catalogs";
-import { useProgramsCatalog } from "@/modules/catalogs/hooks/useProgramsCatalog/useProgramsCatalog";
 import { useProjectCategoriesCatalog } from "@/modules/catalogs/hooks/useProjectCategoriesCatalog/useProjectCategoriesCatalog";
 import { useProjectTypesCatalog } from "@/modules/catalogs/hooks/useProjectTypesCatalog/useProjectTypesCatalog";
 import { Card, Chip, Spinner } from "../../atoms";
@@ -35,14 +34,12 @@ function formatTypeValue(field: TemplateField | undefined, value: unknown) {
 export function ProjectView({ project, asideTop }: ProjectViewProps) {
   const { projectTypes, isLoading: isLoadingTypes } = useProjectTypesCatalog();
   const { projectCategories, isLoading: isLoadingCategories } = useProjectCategoriesCatalog();
-  const { programs, isLoading: isLoadingPrograms } = useProgramsCatalog();
   // Los nombres salen de catálogos del backend: mientras llegan, spinner en vez de "Sin definir".
   const pending = (isLoading: boolean, value: string) =>
     isLoading ? <Spinner size="sm" label="Cargando" /> : value;
 
   const type = projectTypes.find((item) => item.id === project.typeId);
   const category = projectCategories.find((item) => item.id === project.categoryId);
-  const program = programs.find((item) => item.id === project.programId);
   const typeData = project.typeData ?? {};
   // Primero los campos en el orden de la plantilla del tipo; después cualquier dato extra guardado.
   const typeFields = [
@@ -104,8 +101,20 @@ export function ProjectView({ project, asideTop }: ProjectViewProps) {
               <dd>{pending(isLoadingCategories, category?.name ?? EMPTY)}</dd>
             </div>
             <div className={styles.field}>
-              <dt>Programa</dt>
-              <dd>{pending(isLoadingPrograms, program?.name ?? "Sin programa asociado")}</dd>
+              <dt>Áreas de conocimiento</dt>
+              <dd>
+                {project.knowledgeAreas.length > 0 ? (
+                  <span className={styles.areaChips}>
+                    {project.knowledgeAreas.map((area) => (
+                      <Chip key={area.id} tone="blue">
+                        {area.name}
+                      </Chip>
+                    ))}
+                  </span>
+                ) : (
+                  "Sin áreas asociadas"
+                )}
+              </dd>
             </div>
             <div className={styles.field}>
               <dt>Entidad ejecutora</dt>

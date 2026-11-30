@@ -1,4 +1,4 @@
-import type { Skill } from "./catalogs";
+import type { KnowledgeArea, Skill } from "./catalogs";
 import type { PageMeta } from "./pagination";
 
 export type ProjectStatus = "BORRADOR" | "EN_ANALISIS" | "ANALIZADO";
@@ -20,7 +20,8 @@ export interface Project {
   durationMonths: number | null;
   typeId: string;
   categoryId: string;
-  programId: string | null;
+  /** v2.3 (F2): áreas de conocimiento asociadas (en lugar del programa). */
+  knowledgeAreas: Pick<KnowledgeArea, "id" | "name" | "parentId">[];
   typeData: Record<string, unknown> | null;
   knownSkills: Skill[] | null;
   deliverables: Deliverable[];
@@ -42,7 +43,8 @@ export interface ProjectPayload {
   durationMonths?: number;
   typeId: string;
   categoryId: string;
-  programId?: string | null;
+  /** v2.3 (F2): una o varias, obligatorias al crear. */
+  knowledgeAreaIds?: string[];
   typeData?: Record<string, unknown>;
   knownSkillIds?: string[];
   deliverables: Deliverable[];

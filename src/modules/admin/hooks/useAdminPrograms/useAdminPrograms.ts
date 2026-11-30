@@ -8,6 +8,7 @@ import type {
   ProgramsResponse,
   UpdateProgramPayload,
 } from "@/apis/interfaces/catalogs";
+import { academicStructureRequest } from "@/modules/catalogs/hooks/useAcademicStructure/useAcademicStructure";
 import { programsRequest } from "@/modules/catalogs/hooks/useProgramsCatalog/useProgramsCatalog";
 import { getErrorMessage } from "@/utils/get-error-message";
 
@@ -39,6 +40,7 @@ export function useAdminPrograms() {
     // El selector de programas de toda la app usa este mismo catálogo: se invalida para que
     // registro, perfil y proyectos vean el cambio sin recargar la pestaña.
     programsRequest.clear();
+    academicStructureRequest.clear();
     await reload();
   };
 

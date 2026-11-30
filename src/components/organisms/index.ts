@@ -24,6 +24,12 @@ export { ServiceStatusHost } from "./ServiceStatusHost/ServiceStatusHost";
 export { LoginForm } from "./LoginForm/LoginForm";
 export { RegisterForm } from "./RegisterForm/RegisterForm";
 export { ProgramModal } from "./ProgramModal/ProgramModal";
+export {
+  DepartmentModal,
+  FacultyModal,
+  KnowledgeAreaModal,
+  ResearchGroupModal,
+} from "./CatalogModals/CatalogModals";
 export { ProjectTypeModal } from "./ProjectTypeModal/ProjectTypeModal";
 export { ProjectCategoryModal } from "./ProjectCategoryModal/ProjectCategoryModal";
 export { AdminSkillModal } from "./AdminSkillModal/AdminSkillModal";
@@ -31,3 +37,10 @@ export { RequiredProfileCard } from "./RequiredProfileCard/RequiredProfileCard";
 export { RequiredProfileModal } from "./RequiredProfileModal/RequiredProfileModal";
 export { RecommendationDetailModal } from "./RecommendationDetailModal/RecommendationDetailModal";
 export { IdentificationModal } from "./IdentificationModal/IdentificationModal";
+export { PersonModal } from "./PersonModal/PersonModal";
+export { ReportsCard } from "./ReportsCard/ReportsCard";
+export { InvitationModal } from "./InvitationModal/InvitationModal";
+export { InvitationHistory } from "./InvitationHistory/InvitationHistory";
+export { StatsFiltersBar } from "./StatsFiltersBar/StatsFiltersBar";
+export { ForgotPasswordForm } from "./PasswordRecovery/ForgotPasswordForm";
+export { ResetPasswordForm } from "./PasswordRecovery/ResetPasswordForm";
