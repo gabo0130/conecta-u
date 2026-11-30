@@ -159,3 +159,99 @@ export interface ImportRunDetail {
   rejected: ImportRejectedRow[];
   warnings: string[];
 }
+
+/* ---- RF17: personas sin cuenta (ADMIN) ---- */
+
+/** Persona que registra el ADMIN sin crearle cuenta (`POST /admin/collaborators`). */
+export interface CreatePersonPayload extends AccountPersonPayload {
+  email: string;
+  semester?: number | null;
+  /** v2.3 (F1): semillero o grupo del catálogo del programa; `null` lo quita. */
+  researchGroupId?: string | null;
+  summary?: string | null;
+  availabilityStatus?: AvailabilityStatus;
+  weeklyHours?: number;
+}
+
+/** `PATCH /admin/collaborators/:id/profile`: campos parciales del perfil. */
+export interface UpdatePersonProfilePayload {
+  firstName?: string;
+  lastName?: string;
+  personType?: PersonType;
+  programId?: string;
+  semester?: number | null;
+  /** v2.3 (F1): semillero o grupo del catálogo del programa; `null` lo quita. */
+  researchGroupId?: string | null;
+  summary?: string | null;
+  availabilityStatus?: AvailabilityStatus;
+  weeklyHours?: number;
+}
+
+/* ---- RF15–RF16: estadísticas y reportes (ADMIN) ---- */
+
+export interface CountBy {
+  key: string;
+  label: string;
+  count: number;
+}
+
+export interface SkillBalance {
+  skillId: string;
+  name: string;
+  type: SkillType;
+  offered: number;
+  demanded: number;
+}
+
+/** Filtros de `GET /admin/stats` (HU-14). Fechas AAAA-MM-DD; todos opcionales. */
+export interface StatsFilters {
+  from?: string;
+  to?: string;
+  projectTypeId?: string;
+  categoryId?: string;
+  /** v2.3 (F2): proyectos de un área de conocimiento (con sus subáreas). */
+  knowledgeAreaId?: string;
+  programId?: string;
+  personType?: PersonType;
+}
+
+export interface PlatformStats {
+  generatedAt: string;
+  projects: {
+    total: number;
+    createdLast30Days: number;
+    byStatus: CountBy[];
+    byType: CountBy[];
+    byCategory: CountBy[];
+    /** v2.3 (F2): por área de conocimiento principal. */
+    byKnowledgeArea: CountBy[];
+  };
+  people: {
+    total: number;
+    active: number;
+    withAccount: number;
+    withConsent: number;
+    truthfulnessDeclared: number;
+    byPersonType: CountBy[];
+    bySource: CountBy[];
+    byProgram: CountBy[];
+    /** v2.3 (F1): por facultad. */
+    byFaculty: CountBy[];
+  };
+  availability: { byStatus: CountBy[]; averageWeeklyHours: number; totalWeeklyHoursAvailable: number };
+  users: { total: number; active: number; byRole: CountBy[] };
+  profiles: {
+    activeRequiredProfiles: number;
+    analysesCompleted: number;
+    analysesFailed: number;
+    projectsWithRecommendations: number;
+    recommendations: number;
+    averageTopScore: number | null;
+  };
+  skills: { catalogActive: number; pendingApproval: number; topOffered: SkillBalance[]; topDemanded: SkillBalance[]; gaps: SkillBalance[] };
+  certificates: { required: number; uploaded: number };
+  invitations: { sent: number; failed: number };
+}
+
+export type ReportKind = "proyectos" | "personas" | "habilidades" | "recomendaciones" | "convocatorias";
+export type ReportFormat = "xlsx" | "csv";

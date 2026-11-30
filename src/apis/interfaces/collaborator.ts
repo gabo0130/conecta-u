@@ -64,6 +64,19 @@ export interface Experience {
   description: string | null;
   technologies: ExperienceTechnology[];
   durationMonths: number;
+  /** v2.2, E8 (RF4): certificado que soporta la experiencia (solo metadatos). */
+  certificate: ExperienceCertificate | null;
+  /** La experiencia laboral, de práctica y de docencia debe tener certificado. */
+  certificateRequired: boolean;
+}
+
+export type CertificateMimeType = "application/pdf" | "image/png" | "image/jpeg";
+
+export interface ExperienceCertificate {
+  fileName: string;
+  mimeType: CertificateMimeType;
+  sizeBytes: number;
+  uploadedAt: string;
 }
 
 export interface Collaborator extends Identification {
@@ -74,7 +87,12 @@ export interface Collaborator extends Identification {
   personType: PersonType;
   programId: string;
   semester: number | null;
+  /** Nombre del semillero o grupo (del catálogo, o texto anterior a v2.3). */
   researchGroup: string | null;
+  /** v2.3 (F1): semillero o grupo del catálogo del programa. */
+  researchGroupId: string | null;
+  /** v2.3 (F3): fecha de la foto de perfil; `null` = sin foto. */
+  photoUpdatedAt: string | null;
   summary: string | null;
   profileUrl: string | null;
   dataConsent: boolean;
@@ -104,7 +122,7 @@ export interface UpdateCollaboratorPayload {
   programId?: string;
   /** null borra el valor guardado (el backend lo acepta en los campos opcionales). */
   semester?: number | null;
-  researchGroup?: string | null;
+  researchGroupId?: string | null;
   summary?: string | null;
   profileUrl?: string | null;
   dataConsent?: boolean;

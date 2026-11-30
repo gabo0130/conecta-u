@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Skill } from "@/apis/interfaces/catalogs";
 import type { Deliverable, Project, ProjectPayload } from "@/apis/interfaces/projects";
-import { useProgramsCatalog } from "@/modules/catalogs/hooks/useProgramsCatalog/useProgramsCatalog";
+import { useKnowledgeAreasCatalog } from "@/modules/catalogs/hooks/useKnowledgeAreasCatalog/useKnowledgeAreasCatalog";
 import { useProjectCategoriesCatalog } from "@/modules/catalogs/hooks/useProjectCategoriesCatalog/useProjectCategoriesCatalog";
 import { useProjectTypesCatalog } from "@/modules/catalogs/hooks/useProjectTypesCatalog/useProjectTypesCatalog";
 import { missingRequiredFields,
@@ -11,6 +11,7 @@ import { missingRequiredFields,
 import { validateInteger } from "@/modules/collaborator/utils/collaborator-limits";
 import { PROJECT_DURATION_MONTHS, PROJECT_ENTITY_MAX_LENGTH } from "@/modules/projects/utils/project-limits";
 import { DeliverablesEditor } from "../../molecules/DeliverablesEditor/DeliverablesEditor";
+import { KnowledgeAreaPicker } from "../../molecules/KnowledgeAreaPicker/KnowledgeAreaPicker";
 import { Button, Card, FormError, FormRow, Input, Select, Textarea } from "../../atoms";
 import type { ControlSize } from "../../atoms";
 import { DynamicTypeFields } from "../DynamicTypeFields/DynamicTypeFields";
@@ -32,7 +33,7 @@ type ProjectFormProps = {
 export function ProjectForm({ initial, submitLabel, isSaving, onSubmit, onCancel, size }: ProjectFormProps) {
   const { projectTypes, isLoading: isLoadingTypes, error: typesError } = useProjectTypesCatalog();
   const { projectCategories, isLoading: isLoadingCategories, error: categoriesError } = useProjectCategoriesCatalog();
-  const { programs, isLoading: isLoadingPrograms, error: programsError } = useProgramsCatalog();
+  const { knowledgeAreas, isLoading: isLoadingAreas, error: areasError } = useKnowledgeAreasCatalog();
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [summary, setSummary] = useState(initial?.summary ?? "");
@@ -42,7 +43,10 @@ export function ProjectForm({ initial, submitLabel, isSaving, onSubmit, onCancel
   const [durationMonths, setDurationMonths] = useState(initial?.durationMonths?.toString() ?? "");
   const [typeId, setTypeId] = useState(initial?.typeId ?? "");
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? "");
-  const [programId, setProgramId] = useState(initial?.programId ?? "");
+  // v2.3 (F2): áreas de conocimiento asociadas en lugar del programa.
+  const [knowledgeAreaIds, setKnowledgeAreaIds] = useState<string[]>(
+    () => initial?.knowledgeAreas.map((area) => area.id) ?? [],
+  );
   const [typeData, setTypeData] = useState<Record<string, unknown>>(initial?.typeData ?? {});
   const [knownSkills, setKnownSkills] = useState<Skill[]>(initial?.knownSkills ?? []);
   const [deliverables, setDeliverables] = useState<Deliverable[]>(
@@ -88,6 +92,10 @@ export function ProjectForm({ initial, submitLabel, isSaving, onSubmit, onCancel
       setValidation(durationError);
       return;
     }
+    if (knowledgeAreaIds.length === 0) {
+      setValidation("Elige al menos un área de conocimiento asociada al proyecto.");
+      return;
+    }
     if (!effectiveTypeId || !effectiveCategoryId || !selectedType) {
       setValidation("Selecciona el tipo y la categoría del proyecto.");
       return;
@@ -123,8 +131,7 @@ export function ProjectForm({ initial, submitLabel, isSaving, onSubmit, onCancel
       durationMonths: durationMonths.trim() ? Number(durationMonths) : undefined,
       typeId: effectiveTypeId,
       categoryId: effectiveCategoryId,
-      // Al editar, quitar el programa envía null para que el backend lo borre.
-      programId: programId || (initial ? null : undefined),
+      knowledgeAreaIds,
       typeData: pickTemplateData(selectedType.templateFields, typeData),
       knownSkillIds: knownSkills.map((skill) => skill.id),
       deliverables: cleanDeliverables,
@@ -214,16 +221,12 @@ export function ProjectForm({ initial, submitLabel, isSaving, onSubmit, onCancel
           />
         </FormRow>
 
-        <Select
-          label="Programa (opcional)"
-          options={[
-            { value: "", label: isLoadingPrograms ? "Cargando…" : "Sin programa asociado" },
-            ...programs.map((program) => ({ value: program.id, label: program.name })),
-          ]}
-          value={programId}
-          onChange={(event) => setProgramId(event.target.value)}
-          isLoading={isLoadingPrograms}
-          error={programsError || undefined}
+        <KnowledgeAreaPicker
+          areas={knowledgeAreas}
+          value={knowledgeAreaIds}
+          onChange={setKnowledgeAreaIds}
+          isLoading={isLoadingAreas}
+          error={areasError || undefined}
         />
 
         {selectedType && selectedType.templateFields.length > 0 ? (

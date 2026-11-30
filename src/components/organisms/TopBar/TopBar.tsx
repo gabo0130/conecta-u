@@ -3,9 +3,11 @@
 import { Menu, Search } from "lucide-react";
 import { ReactNode } from "react";
 import { useAuth } from "@/contexts/auth-context";
-import { IconButton, UserAvatar } from "../../atoms";
+import { IconButton } from "../../atoms";
+import { PersonAvatar } from "../../molecules/PersonAvatar/PersonAvatar";
+import { MY_PHOTO_PATH, useMyPhotoVersion } from "@/modules/collaborator/utils/my-photo";
 import { ServiceStatusButton } from "../ServiceStatusButton/ServiceStatusButton";
-import { ROLE_LABEL, getInitials } from "@/modules/collaborator/utils/collaborator-view";
+import { ROLE_LABEL } from "@/modules/collaborator/utils/collaborator-view";
 import styles from "./TopBar.module.css";
 
 export type TopBarSearch = {
@@ -23,6 +25,11 @@ type TopBarProps = {
 
 export function TopBar({ search, breadcrumb, isMenuOpen = false, onMenuClick }: TopBarProps) {
   const { user } = useAuth();
+  const photoVersion = useMyPhotoVersion();
+  // Solo las personas tienen foto (el ADMIN no tiene perfil). Antes de abrir «Mi perfil» se pide
+  // una vez por sesión; después la versión la fija el perfil al subir o quitar la foto.
+  const hasProfile = user?.role === "COLABORADOR" || user?.role === "LIDER";
+  const photoUpdatedAt = hasProfile ? (photoVersion === undefined ? "session" : photoVersion) : null;
 
   return (
     <header className={styles.top}>
@@ -55,10 +62,7 @@ export function TopBar({ search, breadcrumb, isMenuOpen = false, onMenuClick }: 
         <ServiceStatusButton />
         {user ? (
           <div className={styles.user}>
-            <UserAvatar
-              initials={getInitials(user.fullName)}
-              alt={user.fullName}
-            />
+            <PersonAvatar fullName={user.fullName} photoPath={MY_PHOTO_PATH} photoUpdatedAt={photoUpdatedAt} />
             <div className={styles.userText}>
               <div className={styles.userName}>{user.fullName}</div>
               <div className={styles.userRole}>{ROLE_LABEL[user.role] ?? user.role}</div>

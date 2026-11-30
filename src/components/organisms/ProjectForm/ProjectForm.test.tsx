@@ -15,8 +15,15 @@ jest.mock("@/modules/catalogs/hooks/useProjectCategoriesCatalog/useProjectCatego
     error: "",
   }),
 }));
-jest.mock("@/modules/catalogs/hooks/useProgramsCatalog/useProgramsCatalog", () => ({
-  useProgramsCatalog: () => ({ programs: [], isLoading: false, error: "" }),
+jest.mock("@/modules/catalogs/hooks/useKnowledgeAreasCatalog/useKnowledgeAreasCatalog", () => ({
+  useKnowledgeAreasCatalog: () => ({
+    knowledgeAreas: [
+      { id: "area-1", name: "Ingeniería y tecnología", parentId: null, active: true },
+      { id: "area-2", name: "Ingeniería ambiental", parentId: "area-1", active: true },
+    ],
+    isLoading: false,
+    error: "",
+  }),
 }));
 jest.mock("@/modules/catalogs/hooks/useSkillsCatalog/useSkillsCatalog", () => ({
   useSkillsCatalog: () => ({
@@ -44,6 +51,14 @@ function renderForm() {
   return onSubmit;
 }
 
+/** v2.3 (F2): busca y elige un área de conocimiento en el selector. */
+function chooseArea(name: string) {
+  const search = screen.getByRole("combobox", { name: /Áreas de conocimiento asociadas/ });
+  fireEvent.focus(search);
+  fireEvent.change(search, { target: { value: name.slice(0, 6) } });
+  fireEvent.click(screen.getByRole("option", { name: new RegExp(name) }));
+}
+
 const submit = () => fireEvent.click(screen.getByRole("button", { name: "Registrar proyecto" }));
 
 describe("ProjectForm: entidades y duración (v2.2, E5)", () => {
@@ -67,6 +82,7 @@ describe("ProjectForm: entidades y duración (v2.2, E5)", () => {
     const onSubmit = renderForm();
     type("Entidad ejecutora", " UFPS ");
     type("Duración (meses)", "12");
+    chooseArea("Ingeniería ambiental");
 
     submit();
 
@@ -80,5 +96,25 @@ describe("ProjectForm: entidades y duración (v2.2, E5)", () => {
 
     expect(screen.getByText("Competencias técnicas y blandas requeridas por el proyecto")).toBeInTheDocument();
     expect(screen.queryByText(/habilidades técnicas y blandas conocidas/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("ProjectForm: áreas de conocimiento (v2.3, F2)", () => {
+  it("pide al menos un área y envía las elegidas en lugar del programa", () => {
+    const onSubmit = renderForm();
+    type("Entidad ejecutora", "UFPS");
+    type("Duración (meses)", "6");
+
+    submit();
+    expect(screen.getByText("Elige al menos un área de conocimiento asociada al proyecto.")).toBeInTheDocument();
+
+    chooseArea("Ingeniería ambiental");
+    chooseArea("Ingeniería y tecnología");
+    expect(screen.getByLabelText("Quitar Ingeniería ambiental")).toBeInTheDocument();
+    submit();
+
+    const payload = onSubmit.mock.calls[0][0];
+    expect(payload.knowledgeAreaIds).toEqual(["area-2", "area-1"]);
+    expect(payload).not.toHaveProperty("programId");
   });
 });

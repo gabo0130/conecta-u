@@ -18,7 +18,7 @@ import {
   TRUTHFULNESS_REQUIRED,
 } from "@/modules/legal/legal-texts";
 import { Input, Modal, Select, Textarea } from "../../atoms";
-import { LegalCheckbox } from "../../molecules";
+import { LegalCheckbox, ResearchGroupSelect } from "../../molecules";
 import { clean, optionalText, useProfileSubmit, type SubmitFn } from "./useProfileSubmit";
 
 type EditProfileModalProps = {
@@ -33,7 +33,8 @@ export function EditProfileModal({ collaborator, onSubmit, onClose }: EditProfil
   const [lastName, setLastName] = useState(collaborator.lastName);
   const [programId, setProgramId] = useState(collaborator.programId);
   const [semester, setSemester] = useState(collaborator.semester?.toString() ?? "");
-  const [researchGroup, setResearchGroup] = useState(collaborator.researchGroup ?? "");
+  // v2.3 (F1): del catálogo del programa; el texto anterior a v2.3 queda solo como referencia.
+  const [researchGroupId, setResearchGroupId] = useState(collaborator.researchGroupId ?? "");
   const [summary, setSummary] = useState(collaborator.summary ?? "");
   const [profileUrl, setProfileUrl] = useState(collaborator.profileUrl ?? "");
   const [dataConsent, setDataConsent] = useState(collaborator.dataConsent);
@@ -60,7 +61,7 @@ export function EditProfileModal({ collaborator, onSubmit, onClose }: EditProfil
           lastName: clean(lastName),
           programId,
           semester: optionalInteger(semester),
-          researchGroup: optionalText(researchGroup),
+          researchGroupId: researchGroupId || null,
           summary: optionalText(summary),
           profileUrl: optionalText(profileUrl),
           dataConsent,
@@ -83,7 +84,10 @@ export function EditProfileModal({ collaborator, onSubmit, onClose }: EditProfil
             : programs.map((program) => ({ value: program.id, label: program.name }))
         }
         value={programId}
-        onChange={(event) => setProgramId(event.target.value)}
+        onChange={(event) => {
+          setProgramId(event.target.value);
+          setResearchGroupId("");
+        }}
         isLoading={isLoadingPrograms}
         error={programsError || undefined}
       />
@@ -96,12 +100,11 @@ export function EditProfileModal({ collaborator, onSubmit, onClose }: EditProfil
         value={semester}
         onChange={(event) => setSemester(event.target.value)}
       />
-      <Input
-        label="Grupo de investigación / semillero (opcional)"
-        placeholder="Ej. Semillero de Software"
-        maxLength={160}
-        value={researchGroup}
-        onChange={(event) => setResearchGroup(event.target.value)}
+      <ResearchGroupSelect
+        programId={programId}
+        value={researchGroupId}
+        onChange={setResearchGroupId}
+        legacyName={collaborator.researchGroupId ? null : collaborator.researchGroup}
       />
       <Textarea label="Resumen (opcional)" rows={3} value={summary} onChange={(event) => setSummary(event.target.value)} />
       <Input

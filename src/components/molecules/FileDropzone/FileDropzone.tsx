@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, DragEvent, useId, useState } from "react";
+import { ChangeEvent, DragEvent, useId, useRef, useState } from "react";
 import { FileSpreadsheet, UploadCloud, X } from "lucide-react";
 import { IconButton } from "../../atoms";
 import styles from "./FileDropzone.module.css";
@@ -13,19 +13,23 @@ type FileDropzoneProps = {
   maxSizeBytes: number;
   disabled?: boolean;
   hint?: string;
+  /** Validación extra del contenido (p. ej. la firma del archivo); devuelve el error o `null`. */
+  validate?: (file: File) => Promise<string | null>;
 };
 
 function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-/** Zona para arrastrar o elegir un archivo; valida extensión y tamaño antes de aceptarlo. */
-export function FileDropzone({ file, onChange, accept, maxSizeBytes, disabled = false, hint }: FileDropzoneProps) {
+/** Zona para arrastrar o elegir un archivo; valida extensión, tamaño y (opcional) contenido antes de aceptarlo. */
+export function FileDropzone({ file, onChange, accept, maxSizeBytes, disabled = false, hint, validate }: FileDropzoneProps) {
   const inputId = useId();
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState("");
+  // Si se elige otro archivo mientras se valida el anterior, solo cuenta el último.
+  const latest = useRef<File | null>(null);
 
-  const pick = (candidate: File | undefined) => {
+  const pick = async (candidate: File | undefined) => {
     if (!candidate) return;
     const name = candidate.name.toLowerCase();
     if (!accept.some((extension) => name.endsWith(extension))) {
@@ -36,6 +40,18 @@ export function FileDropzone({ file, onChange, accept, maxSizeBytes, disabled = 
       setError(`El archivo supera el máximo de ${formatSize(maxSizeBytes)}.`);
       return;
     }
+    latest.current = candidate;
+    let invalid: string | null = null;
+    try {
+      invalid = validate ? await validate(candidate) : null;
+    } catch {
+      invalid = "No se pudo leer el archivo. Intenta elegirlo de nuevo.";
+    }
+    if (latest.current !== candidate) return;
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
     setError("");
     onChange(candidate);
   };
@@ -43,11 +59,11 @@ export function FileDropzone({ file, onChange, accept, maxSizeBytes, disabled = 
   const handleDrop = (event: DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
     setIsDragging(false);
-    if (!disabled) pick(event.dataTransfer.files[0]);
+    if (!disabled) void pick(event.dataTransfer.files[0]);
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    pick(event.target.files?.[0]);
+    void pick(event.target.files?.[0]);
     // Permite volver a elegir el mismo archivo después de quitarlo.
     event.target.value = "";
   };
